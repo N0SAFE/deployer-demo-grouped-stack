@@ -1,0 +1,14 @@
+# The same stack, runnable locally: web → api → db.
+services:
+  web:
+    build: { context: ., dockerfile: Dockerfile.web }
+    environment: { CATALOG_API_URL: http://api:4000, PORT: "3000" }
+    ports: ["3000:3000"]
+  api:
+    build: { context: ., dockerfile: Dockerfile.api }
+    environment: { PORT: "4000", DB_HOST: db }
+    ports: ["4000:4000"]
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: demo, POSTGRES_PASSWORD: demo, POSTGRES_DB: demo }
+    volumes: ["./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
